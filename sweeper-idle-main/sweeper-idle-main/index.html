@@ -1,0 +1,127 @@
+<html>
+    <meta charset="utf-8" />
+<head>
+    <link rel="stylesheet" href="stylesheet.css" />
+    
+    <title>
+        扫雷放置 - SweeperIdle
+    </title>
+</head>
+
+<body>
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="images"></div>
+
+    <div id="gameControls">
+        <button id="btnPause" class="control-btn">暂停</button>
+        <button id="btnSave" class="control-btn">保存</button>
+        <button id="btnLoad" class="control-btn">读取</button>
+        <button id="btnMusic" class="control-btn">音乐: 关</button>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_speech?text=welcome%20to%20sweeper%20idle%20game&voice=zh-CN-XiaoxiaoNeural" type="audio/mpeg">
+    </audio>
+
+    <script src="lib/require.js"></script>
+    <script src="Main.js"></script>
+    <script src="start.js"></script>
+
+    <script>
+        var musicPlaying = false;
+        var bgMusic = document.getElementById('bgMusic');
+        var btnPause = document.getElementById('btnPause');
+        var btnSave = document.getElementById('btnSave');
+        var btnLoad = document.getElementById('btnLoad');
+        var btnMusic = document.getElementById('btnMusic');
+
+        function checkGameReady() {
+            if (window.sweeperGame) {
+                setupControls();
+            } else {
+                setTimeout(checkGameReady, 100);
+            }
+        }
+
+        function setupControls() {
+            btnPause.addEventListener('click', function() {
+                if (window.sweeperGame) {
+                    var isPaused = window.sweeperGame.togglePause();
+                    btnPause.textContent = isPaused ? '继续' : '暂停';
+                }
+            });
+
+            btnSave.addEventListener('click', function() {
+                if (window.sweeperGame) {
+                    window.sweeperGame.saveGame();
+                    showMessage('游戏已保存！');
+                }
+            });
+
+            btnLoad.addEventListener('click', function() {
+                if (window.sweeperGame) {
+                    if (window.sweeperGame.hasSaveData()) {
+                        window.sweeperGame.loadGame();
+                        if (window.sweeperGame.getPaused()) {
+                            window.sweeperGame.togglePause();
+                            btnPause.textContent = '暂停';
+                        }
+                        showMessage('游戏已读取！');
+                    } else {
+                        showMessage('没有找到存档！');
+                    }
+                }
+            });
+
+            btnMusic.addEventListener('click', function() {
+                if (musicPlaying) {
+                    bgMusic.pause();
+                    musicPlaying = false;
+                    btnMusic.textContent = '音乐: 关';
+                } else {
+                    bgMusic.play().catch(function(e) {
+                        showMessage('请先点击页面任意位置以启用音乐播放');
+                    });
+                    musicPlaying = true;
+                    btnMusic.textContent = '音乐: 开';
+                }
+            });
+        }
+
+        function showMessage(msg) {
+            var msgDiv = document.createElement('div');
+            msgDiv.className = 'game-message';
+            msgDiv.textContent = msg;
+            document.body.appendChild(msgDiv);
+            
+            setTimeout(function() {
+                msgDiv.style.opacity = '0';
+                setTimeout(function() {
+                    document.body.removeChild(msgDiv);
+                }, 300);
+            }, 2000);
+        }
+
+        checkGameReady();
+    </script>
+    <!--客服 开始-->
+<script src="//g8hh.com/static/js/jquery.min.js"></script>
+<link rel="stylesheet" href="//g8hh.com/static/css/kf.css" type="text/css" media="screen" charset="utf-8">
+<script src="//g8hh.com/static/js/kf.js"></script>
+<!-- 客服 结束 -->
+<!--站长统计-->
+<div style="display: none">
+    <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?6581389daf4dd6fe7dbb4d20fdcb52a6";
+      var s = document.getElementsByTagName("script")[0]; 
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+        </div>
+</body>
+
+</html>
